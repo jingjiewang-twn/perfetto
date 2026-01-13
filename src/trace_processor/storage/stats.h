@@ -812,7 +812,11 @@ namespace perfetto::trace_processor::stats {
       "incomplete. Some objects and references may be missing from the heap "  \
       "graph. This typically occurs when the profiled process crashes or is "  \
       "killed before completing the profile. To get complete profiles, ensure "\
-      "the process finishes cleanly or increase the profiling timeout.")
+      "the process finishes cleanly or increase the profiling timeout."),      \
+  F(protovm_abort, kSingle,  kError, kAnalysis,                                \
+      "A proto VM instance aborted the execution while applying the patch. "   \
+      "This might be due to inconsistencies between VM program logic and "     \
+      "actual patch format.")
 // clang-format on
 
 enum Type {
