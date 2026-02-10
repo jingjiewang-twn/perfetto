@@ -16,6 +16,7 @@
 
 #include "src/trace_processor/importers/proto/winscope/shell_transitions_tracker.h"
 #include <cstdint>
+#include <optional>
 #include "src/trace_processor/types/trace_processor_context.h"
 
 namespace perfetto::trace_processor::winscope {
@@ -78,14 +79,23 @@ void ShellTransitionsTracker::SetDispatchTime(int32_t transition_id,
   }
 }
 
+bool ShellTransitionsTracker::IsDispatched(int32_t transition_id) {
+  auto row = GetRowReference(transition_id);
+  if (row.has_value()) {
+    auto dispatch_time = row.value().dispatch_time_ns();
+    return dispatch_time.has_value() && dispatch_time.value() > 0;
+  }
+  return false;
+}
+
 void ShellTransitionsTracker::SetFinishTime(int32_t transition_id,
                                             int64_t finish_time_ns) {
   auto row = GetRowReference(transition_id);
   if (row.has_value()) {
     row->set_finish_time_ns(finish_time_ns);
-    auto send_time_ns = row->send_time_ns();
-    if (send_time_ns.has_value()) {
-      row.value().set_duration_ns(finish_time_ns - send_time_ns.value());
+    auto dispatch_time_ns = row->dispatch_time_ns();
+    if (dispatch_time_ns.has_value()) {
+      row.value().set_duration_ns(finish_time_ns - dispatch_time_ns.value());
     }
   }
 }
@@ -95,6 +105,22 @@ void ShellTransitionsTracker::SetShellAbortTime(int32_t transition_id,
   auto row = GetRowReference(transition_id);
   if (row.has_value()) {
     row.value().set_shell_abort_time_ns(timestamp_ns);
+  }
+}
+
+void ShellTransitionsTracker::SetWmAbortTime(int32_t transition_id,
+                                             int64_t timestamp_ns) {
+  auto row = GetRowReference(transition_id);
+  if (row.has_value()) {
+    row.value().set_wm_abort_time_ns(timestamp_ns);
+  }
+}
+
+void ShellTransitionsTracker::SetMergeTime(int32_t transition_id,
+                                           int64_t merge_time_ns) {
+  auto row = GetRowReference(transition_id);
+  if (row.has_value()) {
+    row->set_merge_time_ns(merge_time_ns);
   }
 }
 
@@ -114,11 +140,20 @@ void ShellTransitionsTracker::SetFlags(int32_t transition_id, int32_t flags) {
 }
 
 void ShellTransitionsTracker::SetStatus(int32_t transition_id,
-                                        StringPool::Id status) {
+                                        std::optional<StringPool::Id> status) {
   auto row = GetRowReference(transition_id);
   if (row.has_value()) {
     row.value().set_status(status);
   }
+}
+
+std::optional<StringPool::Id> ShellTransitionsTracker::GetStatus(
+    int32_t transition_id) {
+  auto row = GetRowReference(transition_id);
+  if (row.has_value()) {
+    return row.value().status();
+  }
+  return std::nullopt;
 }
 
 void ShellTransitionsTracker::SetStartTransactionId(int32_t transition_id,

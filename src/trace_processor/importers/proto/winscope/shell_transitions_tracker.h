@@ -39,11 +39,15 @@ class ShellTransitionsTracker {
   void SetTransitionType(int32_t transition_id, int32_t transition_type);
   void SetSendTime(int32_t transition_id, int64_t timestamp_ns);
   void SetDispatchTime(int32_t transition_id, int64_t timestamp_ns);
+  bool IsDispatched(int32_t transition_id);
   void SetShellAbortTime(int32_t transition_id, int64_t timestamp_ns);
+  void SetWmAbortTime(int32_t transition_id, int64_t timestamp_ns);
   void SetFinishTime(int32_t transition_id, int64_t finish_time_ns);
+  void SetMergeTime(int32_t transition_id, int64_t merge_time_ns);
   void SetHandler(int32_t transition_id, int64_t handler);
   void SetFlags(int32_t transition_id, int32_t flags);
-  void SetStatus(int32_t transition_id, StringPool::Id status);
+  void SetStatus(int32_t transition_id, std::optional<StringPool::Id> status);
+  std::optional<StringPool::Id> GetStatus(int32_t transition_id);
   void SetStartTransactionId(int32_t transition_id, uint64_t transaction_id);
   void SetFinishTransactionId(int32_t transition_id, uint64_t transaction_id);
 
